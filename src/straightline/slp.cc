@@ -4,32 +4,35 @@
 
 namespace A {
 int A::CompoundStm::MaxArgs() const {
-  // TODO: put your code here (lab1).
-
+  // 复合语句的最大参数数，取左右子语句中的较大值
+  return std::max(stm1->MaxArgs(), stm2->MaxArgs());
 }
 
 Table *A::CompoundStm::Interp(Table *t) const {
-  // TODO: put your code here (lab1).
+  // 先解释第一条语句，再把更新后的环境传给第二条语句
+  return stm2->Interp(stm1->Interp(t));
 }
 
 int A::AssignStm::MaxArgs() const {
-  // TODO: put your code here (lab1).
-
+  // 赋值语句自身不打印，仅看右值表达式内部是否包含 print
+  return exp->MaxArgs();
 }
 
 Table *A::AssignStm::Interp(Table *t) const {
-  // TODO: put your code here (lab1).
-
+  // 先计算右值，再把结果绑定到当前变量名并返回新环境
+  IntAndTable *int_and_table = exp->InterpExp(t);
+  int value = int_and_table->i;
+  return new Table(id, value, t);
 }
 
 int A::PrintStm::MaxArgs() const {
-  // TODO: put your code here (lab1).
-
+  // print 语句的参数个数与子表达式内部最大 print 参数个数取较大值
+  return std::max(exps->NumExps(), exps->MaxArgs());
 }
 
 Table *A::PrintStm::Interp(Table *t) const {
-  // TODO: put your code here (lab1).
-  
+  // 解释并打印整个表达式列表，返回最终线程化后的环境
+  return exps->Interp(t)->t;
 }
 
 int IdExp::MaxArgs() const {
