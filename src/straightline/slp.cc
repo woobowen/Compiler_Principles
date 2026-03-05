@@ -59,17 +59,17 @@ int OpExp::MaxArgs() const {
 }
 
 IntAndTable *OpExp::InterpExp(Table *t) const {
-  IntAndTable *expValue1 = left->InterpExp(t);
-  IntAndTable *expValue2 = right->InterpExp(t);
+  IntAndTable *left_res = left->InterpExp(t);
+  IntAndTable *right_res = right->InterpExp(left_res->t);
   switch (oper) {
   case PLUS:
-    return new IntAndTable(expValue1->i + expValue2->i, expValue2->t);
+    return new IntAndTable(left_res->i + right_res->i, right_res->t);
   case MINUS:
-    return new IntAndTable(expValue1->i - expValue2->i, expValue2->t);
+    return new IntAndTable(left_res->i - right_res->i, right_res->t);
   case TIMES:
-    return new IntAndTable(expValue1->i * expValue2->i, expValue2->t);
+    return new IntAndTable(left_res->i * right_res->i, right_res->t);
   case DIV:
-    return new IntAndTable(expValue1->i / expValue2->i, expValue2->t);
+    return new IntAndTable(left_res->i / right_res->i, right_res->t);
   default: // add default for robustness
     break;
   }
@@ -83,7 +83,8 @@ int EseqExp::MaxArgs() const {
 }
 
 IntAndTable *EseqExp::InterpExp(Table *t) const {
-  return exp->InterpExp(stm->Interp(t));
+  Table *t1 = stm->Interp(t);
+  return exp->InterpExp(t1);
 }
 
 int PairExpList::MaxArgs() const {
@@ -95,9 +96,9 @@ int PairExpList::MaxArgs() const {
 int PairExpList::NumExps() const { return 1 + tail->NumExps(); }
 
 IntAndTable *PairExpList::Interp(Table *t) const {
-  IntAndTable *temp_table = exp->InterpExp(t);
-  printf("%d ", temp_table->i);
-  return tail->Interp(temp_table->t);
+  IntAndTable *res = exp->InterpExp(t);
+  printf("%d ", res->i);
+  return tail->Interp(res->t);
 }
 
 int LastExpList::MaxArgs() const { return exp->MaxArgs(); }
@@ -105,10 +106,9 @@ int LastExpList::MaxArgs() const { return exp->MaxArgs(); }
 int LastExpList::NumExps() const { return 1; }
 
 IntAndTable *LastExpList::Interp(Table *t) const {
-  // return exp->InterpExp(t);
-  IntAndTable *int_and_table = exp->InterpExp(t);
-  printf("%d\n", int_and_table->i);
-  return int_and_table;
+  IntAndTable *res = exp->InterpExp(t);
+  printf("%d\n", res->i);
+  return res;
 }
 
 int Table::Lookup(const std::string &key) const {
